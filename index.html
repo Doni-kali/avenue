@@ -247,6 +247,10 @@ dialog .info h3{grid-column:1;grid-row:1}dialog .info .price{grid-column:1;grid-
 dialog .info>.btn:nth-of-type(1){grid-row:1}dialog .info>.btn:nth-of-type(2){grid-row:2}
 @media(min-width:850px){.gal{height:min(58svh,640px)}}
 @media(max-width:849px){.gal{height:48svh}dialog .info{display:block}dialog .info>.btn{margin:10px 6px 0 0;padding:12px 20px}}
+.tile .stage:has(video){aspect-ratio:16/9;height:auto;max-height:none}
+.stage video.tall{object-fit:contain}
+.stage:has(video) .lg{display:none}
+@media(min-width:850px){.tile:has(video){grid-template-columns:2.2fr 1fr}.tile:nth-child(even):has(video){grid-template-columns:1fr 2.2fr}}
 </style>
 </head>
 <body>
@@ -312,7 +316,7 @@ const $=s=>document.querySelector(s), t=k=>T[lang][k]||k, v=x=>x?(T[lang][x]||x)
 const shot=(c,n)=>`<img class="shot" src="${c.photo}-${n}.jpg" alt="${c.model}" loading="lazy" onerror="this.remove()">`;
 const img=c=>`<div class="ph"><img class="lg" src="${LOGOS[c.brand]}" alt="">${shot(c,1)}</div>`;
 const HERO={"Mercedes-Benz":["car15-2",.5625,13,63,84,63],"Range Rover":["car5-1",.75,51,57,88,55],"BMW":["car7-2",.5625,17,53,78,53],"Cadillac":["car8-1",.5625,23,56,76,56],"Genesis":["car9-1",.75,75,59,88,60],"Lexus":["car14-2",.75,19,59,79,59],"Bentley":["car18-3",.5625,14,58,85,58]};
-const hero=b=>{const x=HERO[b];return x?`<div class="car" style="--ar:${x[1]}"><img src="${x[0]}.jpg" alt="" onerror="this.parentNode.remove()"><i style="left:${x[2]}%;top:${x[3]}%"></i><i style="left:${x[4]}%;top:${x[5]}%"></i></div>`:""};
+const hero=b=>{const x=HERO[b]||(f=>f?[f.photo+"-1",.75]:null)(CARS.find(c=>c.brand===b));return x?`<div class="car" style="--ar:${x[1]}"><img src="${x[0]}.jpg" alt="" onerror="this.parentNode.remove()">${x.length>2?`<i style="left:${x[2]}%;top:${x[3]}%"></i><i style="left:${x[4]}%;top:${x[5]}%"></i>`:""}</div>`:""};
 const stage=b=>`<div class="stage"><span class="eye l"></span><span class="eye r"></span><video src="${b.toLowerCase().replace(/[^a-z]/g,"")}.mp4" muted playsinline preload="metadata" onerror="this.remove()"></video>${hero(b)}<img class="lg" src="${LOGOS[b]}" alt=""></div>`;
 const lights=new IntersectionObserver(es=>es.forEach(e=>{
  if(!e.isIntersecting)return;
@@ -490,6 +494,9 @@ d.addEventListener("click",e=>{
 });
 d.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(at()-1);if(e.key==="ArrowRight")go(at()+1)});
 })();
+</script>
+<script>
+document.addEventListener("loadedmetadata",e=>{const v=e.target;if(v.closest(".stage"))v.classList.toggle("tall",v.videoHeight>v.videoWidth)},true);
 </script>
 </body>
 </html>
